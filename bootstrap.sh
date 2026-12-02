@@ -15,7 +15,8 @@
 
 set -eu
 
-readonly AUDITBOT_CONFIG='/etc/auditbot.conf'
+# /etc/auditbot.conf is the older name of the user config file, read when the new file doesn't exist yet
+readonly USER_CONFIGS=('/etc/expensify-user.conf' '/etc/auditbot.conf')
 
 # Make brew non-interactive.
 export NONINTERACTIVE=1
@@ -71,12 +72,18 @@ function check_supported_platform() {
 }
 
 function get_user_details() {
-    if [[ -f "$AUDITBOT_CONFIG" ]] ; then
-        source "$AUDITBOT_CONFIG"
+    local userConfig
+    for userConfig in "${USER_CONFIGS[@]}" ; do
+        if [[ -f "$userConfig" ]] ; then
+            break
+        fi
+    done
+    if [[ -f "$userConfig" ]] ; then
+        source "$userConfig"
         userFullName="$FULLNAME"
         userEmail="$EMAIL"
         userGithub="$GITHUB"
-        echo "I found these existing details about you in $AUDITBOT_CONFIG"
+        echo "I found these existing details about you in $userConfig"
         echo "  Full Name: $userFullName"
         echo "  Email: $userEmail"
         echo "  GitHub: $userGithub"
